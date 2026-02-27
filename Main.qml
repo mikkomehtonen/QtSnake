@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import QtQuick
 import QtCore
 
@@ -36,11 +37,11 @@ Window {
     }
 
     function endGame() {
-        gameOver = true
+        root.gameOver = true
         gameTimer.stop()
-        if (score > highScore) {
-            highScore = score
-            scoreSettings.highScore = highScore
+        if (root.score > root.highScore) {
+            root.highScore = root.score
+            scoreSettings.highScore = root.highScore
         }
     }
 
@@ -52,8 +53,8 @@ Window {
     }
 
     function snakeContains(x, y) {
-        for (let i = 0; i < snake.length; ++i) {
-            if (snake[i].x === x && snake[i].y === y)
+        for (let i = 0; i < root.snake.length; ++i) {
+            if (root.snake[i].x === x && root.snake[i].y === y)
                 return true
         }
         return false
@@ -62,10 +63,10 @@ Window {
     function placeFood() {
         let attempts = 0
         while (attempts < 1000) {
-            const fx = Math.floor(Math.random() * columns)
-            const fy = Math.floor(Math.random() * rows)
-            if (!snakeContains(fx, fy)) {
-                food = { x: fx, y: fy }
+            const fx = Math.floor(Math.random() * root.columns)
+            const fy = Math.floor(Math.random() * root.rows)
+            if (!root.snakeContains(fx, fy)) {
+                root.food = { x: fx, y: fy }
                 return
             }
             attempts += 1
@@ -73,70 +74,70 @@ Window {
     }
 
     function resetGame() {
-        const startX = Math.floor(columns / 2)
-        const startY = Math.floor(rows / 2)
+        const startX = Math.floor(root.columns / 2)
+        const startY = Math.floor(root.rows / 2)
 
-        snake = [
+        root.snake = [
             { x: startX, y: startY },
             { x: startX - 1, y: startY },
             { x: startX - 2, y: startY }
         ]
 
-        direction = "right"
-        queuedDirection = "right"
-        score = 0
-        gameOver = false
-        paused = false
-        placeFood()
+        root.direction = "right"
+        root.queuedDirection = "right"
+        root.score = 0
+        root.gameOver = false
+        root.paused = false
+        root.placeFood()
         gameTimer.start()
         board.forceActiveFocus()
     }
 
     function step() {
-        if (gameOver || paused)
+        if (root.gameOver || root.paused)
             return
 
-        if (!isOpposite(direction, queuedDirection))
-            direction = queuedDirection
+        if (!root.isOpposite(root.direction, root.queuedDirection))
+            root.direction = root.queuedDirection
 
-        const head = snake[0]
+        const head = root.snake[0]
         let nextX = head.x
         let nextY = head.y
 
-        if (direction === "up")
+        if (root.direction === "up")
             nextY -= 1
-        else if (direction === "down")
+        else if (root.direction === "down")
             nextY += 1
-        else if (direction === "left")
+        else if (root.direction === "left")
             nextX -= 1
-        else if (direction === "right")
+        else if (root.direction === "right")
             nextX += 1
 
-        const ateFood = nextX === food.x && nextY === food.y
-        const outOfBounds = nextX < 0 || nextX >= columns || nextY < 0 || nextY >= rows
+        const ateFood = nextX === root.food.x && nextY === root.food.y
+        const outOfBounds = nextX < 0 || nextX >= root.columns || nextY < 0 || nextY >= root.rows
         if (outOfBounds) {
-            endGame()
+            root.endGame()
             return
         }
 
-        const collisionSegments = ateFood ? snake.length : snake.length - 1
+        const collisionSegments = ateFood ? root.snake.length : root.snake.length - 1
         for (let i = 0; i < collisionSegments; ++i) {
-            if (snake[i].x === nextX && snake[i].y === nextY) {
-                endGame()
+            if (root.snake[i].x === nextX && root.snake[i].y === nextY) {
+                root.endGame()
                 return
             }
         }
 
-        const newSnake = snake.slice(0)
+        const newSnake = root.snake.slice(0)
         newSnake.unshift({ x: nextX, y: nextY })
 
         if (ateFood) {
-            score += 1
-            snake = newSnake
-            placeFood()
+            root.score += 1
+            root.snake = newSnake
+            root.placeFood()
         } else {
             newSnake.pop()
-            snake = newSnake
+            root.snake = newSnake
         }
     }
 
@@ -150,93 +151,95 @@ Window {
 
     Rectangle {
         id: board
-        width: columns * cellSize
-        height: rows * cellSize
+        width: root.columns * root.cellSize
+        height: root.rows * root.cellSize
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         radius: 10
-        color: boardColor
+        color: root.boardColor
         border.width: 2
-        border.color: boardBorderColor
+        border.color: root.boardBorderColor
         focus: true
 
         Keys.onPressed: (event) => {
             if (event.key === Qt.Key_Up || event.key === Qt.Key_W)
-                queuedDirection = "up"
+                root.queuedDirection = "up"
             else if (event.key === Qt.Key_Down || event.key === Qt.Key_S)
-                queuedDirection = "down"
+                root.queuedDirection = "down"
             else if (event.key === Qt.Key_Left || event.key === Qt.Key_A)
-                queuedDirection = "left"
+                root.queuedDirection = "left"
             else if (event.key === Qt.Key_Right || event.key === Qt.Key_D)
-                queuedDirection = "right"
-            else if (event.key === Qt.Key_P && !gameOver)
-                paused = !paused
-            else if ((event.key === Qt.Key_R || event.key === Qt.Key_Space) && gameOver)
-                resetGame()
+                root.queuedDirection = "right"
+            else if (event.key === Qt.Key_P && !root.gameOver)
+                root.paused = !root.paused
+            else if ((event.key === Qt.Key_R || event.key === Qt.Key_Space) && root.gameOver)
+                root.resetGame()
 
             event.accepted = true
         }
 
         Repeater {
-            model: rows + 1
+            model: root.rows + 1
             delegate: Rectangle {
+                required property int index
                 x: 0
-                y: index * cellSize
+                y: index * root.cellSize
                 width: board.width
                 height: 1
                 color: "#262d3b"
-                visible: index < rows
+                visible: index < root.rows
                 opacity: 0.65
             }
         }
 
         Repeater {
-            model: columns + 1
+            model: root.columns + 1
             delegate: Rectangle {
-                x: index * cellSize
+                required property int index
+                x: index * root.cellSize
                 y: 0
                 width: 1
                 height: board.height
                 color: "#262d3b"
-                visible: index < columns
+                visible: index < root.columns
                 opacity: 0.65
             }
         }
 
         Rectangle {
-            x: food.x * cellSize + 3
-            y: food.y * cellSize + 3
-            width: cellSize - 6
-            height: cellSize - 6
+            x: root.food.x * root.cellSize + 3
+            y: root.food.y * root.cellSize + 3
+            width: root.cellSize - 6
+            height: root.cellSize - 6
             radius: 6
-            color: foodColor
+            color: root.foodColor
         }
 
         Repeater {
-            model: snake.length
+            model: root.snake.length
             delegate: Rectangle {
                 required property int index
-                property var segment: snake[index]
+                property var segment: root.snake[index]
 
-                x: segment.x * cellSize + 2
-                y: segment.y * cellSize + 2
-                width: cellSize - 4
-                height: cellSize - 4
+                x: segment.x * root.cellSize + 2
+                y: segment.y * root.cellSize + 2
+                width: root.cellSize - 4
+                height: root.cellSize - 4
                 radius: index === 0 ? 8 : 5
-                color: index === 0 ? snakeHeadColor : snakeBodyColor
+                color: index === 0 ? root.snakeHeadColor : root.snakeBodyColor
             }
         }
 
         Rectangle {
             anchors.fill: parent
             color: "#000000"
-            opacity: paused ? 0.35 : 0
-            visible: paused
+            opacity: root.paused ? 0.35 : 0
+            visible: root.paused
         }
 
         Text {
             anchors.centerIn: parent
-            visible: paused
+            visible: root.paused
             text: "Paused"
             color: "#eef4ff"
             font.pixelSize: 40
@@ -246,15 +249,15 @@ Window {
         Rectangle {
             anchors.fill: parent
             color: "#000000"
-            opacity: gameOver ? 0.6 : 0
-            visible: gameOver
+            opacity: root.gameOver ? 0.6 : 0
+            visible: root.gameOver
         }
 
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignHCenter
-            visible: gameOver
+            visible: root.gameOver
             text: "Game Over\nPress R or Space to restart"
             color: "#f4f8ff"
             font.pixelSize: 30
@@ -270,7 +273,7 @@ Window {
         color: "#dbe3f0"
         font.pixelSize: 24
         font.bold: true
-        text: "Score: " + score + "    High: " + highScore
+        text: "Score: " + root.score + "    High: " + root.highScore
     }
 
     Text {
@@ -282,5 +285,5 @@ Window {
         text: "Arrow keys / WASD to move, P to pause"
     }
 
-    Component.onCompleted: resetGame()
+    Component.onCompleted: root.resetGame()
 }
