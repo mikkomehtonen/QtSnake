@@ -54,8 +54,9 @@ Window {
 
     function snakeContains(x, y) {
         for (let i = 0; i < root.snake.length; ++i) {
-            if (root.snake[i].x === x && root.snake[i].y === y)
+            if (root.snake[i].x === x && root.snake[i].y === y) {
                 return true
+            }
         }
         return false
     }
@@ -94,24 +95,27 @@ Window {
     }
 
     function step() {
-        if (root.gameOver || root.paused)
+        if (root.gameOver || root.paused) {
             return
+        }
 
-        if (!root.isOpposite(root.direction, root.queuedDirection))
+        if (!root.isOpposite(root.direction, root.queuedDirection)) {
             root.direction = root.queuedDirection
+        }
 
         const head = root.snake[0]
         let nextX = head.x
         let nextY = head.y
 
-        if (root.direction === "up")
+        if (root.direction === "up") {
             nextY -= 1
-        else if (root.direction === "down")
+        } else if (root.direction === "down") {
             nextY += 1
-        else if (root.direction === "left")
+        } else if (root.direction === "left") {
             nextX -= 1
-        else if (root.direction === "right")
+        } else if (root.direction === "right") {
             nextX += 1
+        }
 
         const ateFood = nextX === root.food.x && nextY === root.food.y
         const outOfBounds = nextX < 0 || nextX >= root.columns || nextY < 0 || nextY >= root.rows
@@ -162,18 +166,19 @@ Window {
         focus: true
 
         Keys.onPressed: (event) => {
-            if (event.key === Qt.Key_Up || event.key === Qt.Key_W)
+            if (event.key === Qt.Key_Up || event.key === Qt.Key_W) {
                 root.queuedDirection = "up"
-            else if (event.key === Qt.Key_Down || event.key === Qt.Key_S)
+            } else if (event.key === Qt.Key_Down || event.key === Qt.Key_S) {
                 root.queuedDirection = "down"
-            else if (event.key === Qt.Key_Left || event.key === Qt.Key_A)
+            } else if (event.key === Qt.Key_Left || event.key === Qt.Key_A) {
                 root.queuedDirection = "left"
-            else if (event.key === Qt.Key_Right || event.key === Qt.Key_D)
+            } else if (event.key === Qt.Key_Right || event.key === Qt.Key_D) {
                 root.queuedDirection = "right"
-            else if (event.key === Qt.Key_P && !root.gameOver)
+            } else if (event.key === Qt.Key_P && !root.gameOver) {
                 root.paused = !root.paused
-            else if ((event.key === Qt.Key_R || event.key === Qt.Key_Space) && root.gameOver)
+            } else if ((event.key === Qt.Key_R || event.key === Qt.Key_Space) && root.gameOver) {
                 root.resetGame()
+            }
 
             event.accepted = true
         }
