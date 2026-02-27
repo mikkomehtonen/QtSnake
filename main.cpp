@@ -4,6 +4,9 @@
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
+    QCoreApplication::setOrganizationName("QtSnake");
+    QCoreApplication::setOrganizationDomain("qtsnake.local");
+    QCoreApplication::setApplicationName("QtSnake");
 
     QQmlApplicationEngine engine;
     QObject::connect(
