@@ -1,4 +1,5 @@
 import QtQuick
+import QtCore
 
 Window {
     id: root
@@ -18,6 +19,7 @@ Window {
     property string queuedDirection: "right"
 
     property int score: 0
+    property int highScore: scoreSettings.highScore
     property bool gameOver: false
     property bool paused: false
 
@@ -26,6 +28,21 @@ Window {
     readonly property color snakeHeadColor: "#a7e64a"
     readonly property color snakeBodyColor: "#78bf39"
     readonly property color foodColor: "#ff5a5a"
+
+    Settings {
+        id: scoreSettings
+        category: "scores"
+        property int highScore: 0
+    }
+
+    function endGame() {
+        gameOver = true
+        gameTimer.stop()
+        if (score > highScore) {
+            highScore = score
+            scoreSettings.highScore = highScore
+        }
+    }
 
     function isOpposite(a, b) {
         return (a === "up" && b === "down")
@@ -98,16 +115,14 @@ Window {
         const ateFood = nextX === food.x && nextY === food.y
         const outOfBounds = nextX < 0 || nextX >= columns || nextY < 0 || nextY >= rows
         if (outOfBounds) {
-            gameOver = true
-            gameTimer.stop()
+            endGame()
             return
         }
 
         const collisionSegments = ateFood ? snake.length : snake.length - 1
         for (let i = 0; i < collisionSegments; ++i) {
             if (snake[i].x === nextX && snake[i].y === nextY) {
-                gameOver = true
-                gameTimer.stop()
+                endGame()
                 return
             }
         }
@@ -255,7 +270,7 @@ Window {
         color: "#dbe3f0"
         font.pixelSize: 24
         font.bold: true
-        text: "Score: " + score
+        text: "Score: " + score + "    High: " + highScore
     }
 
     Text {
